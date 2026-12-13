@@ -1,54 +1,32 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Acertos Online</title>
-  <meta name="description" content="Acesse as melhores dicas e o app oficial através do seu link.">
+  <meta name="description" content="Aposte, confira resultados e faça recargas pelo seu link.">
+  <base href="/">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { height: 100%; background: #0f1419; overflow: hidden; }
-    iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-    /* Barra de suporte simples (opcional) */
-    #suporte {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 40px;
-      background: #000;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      z-index: 9999;
-    }
-    #suporte a {
-      color: #22c55e;
-      text-decoration: none;
-      margin-left: 8px;
-    }
+    html, body { margin: 0; height: 100%; background: #0f1419; }
+    #root { min-height: 100%; }
   </style>
 </head>
 <body>
-  <!-- Iframe com o seu link de afiliado oficial -->
-  <iframe 
-    src="https://app.acertos.online/pr/sbrqjugZ"
-    allow="clipboard-read; clipboard-write; fullscreen"
-    sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation">
-  </iframe>
+  <div id="root"></div>
 
-  <!-- Barra inferior opcional -->
-  <div id="suporte">
-    Suporte: <a href="https://wa.me/SEUNUMERO" target="_blank">WhatsApp</a>
-  </div>
+  <!-- Script principal do app (ajuste a URL se o club usar um bundle específico) -->
+  <script type="module">
+    // Aqui você pode carregar o mesmo bundle do club ou o seu próprio
+    // Exemplo: se o club servir os assets de um CDN ou do próprio domínio
+    const script = document.createElement("script");
+    script.type = "module";
+    script.src = "https://acertosonline.club/assets/index.js"; // ajuste se necessário
+    document.body.appendChild(script);
+  </script>
+
+  <script>
+    // Força o baseURL da API para o seu proxy
+    window.__API_BASE__ = "/api-proxy";
+  </script>
 </body>
 </html>
