@@ -1,65 +1,43 @@
-# Novo Projeto Acertos — Deploy no Cloudflare Pages + GitHub
+# Novo Projeto Acertos — Igual ao original + API original
 
-Este é o frontend estático do Acertos Club, pronto para deploy.
+Este `index.html` é **idêntico** ao do `app.acertos.online`.
 
-## Estrutura
+## Como funciona
 
-- `index.html` — página principal
-- `assets2/` — todos os arquivos JS, CSS, fontes e imagens
-- `_redirects` — faz o Cloudflare Pages servir o `index.html` em qualquer rota (necessário para SPA)
-- `wrangler.toml` — configuração básica do Cloudflare
+- Os assets (JS, CSS, fontes, imagens) são carregados **direto do domínio original**:
+  `https://app.acertos.online/assets2/...`
+- A API já está configurada no HTML para:
+  `https://api.multitech-a.com/api`
+- A API original libera CORS (`Access-Control-Allow-Origin: *`), então o app funciona de qualquer domínio.
 
-## Como colocar no ar com GitHub + Cloudflare Pages
+Resultado: o app fica **visualmente e funcionalmente igual** ao original, usando o backend original.
 
-### 1. Criar o repositório no GitHub
+## Deploy no Cloudflare Pages + GitHub
 
-1. Acesse [github.com/new](https://github.com/new)
-2. Crie um repositório público (ex: `novo-projeto-acertos`)
-3. **Não** inicialize com README (deixe vazio)
+1. Crie um repositório no GitHub e suba **apenas**:
+   - `index.html`
+   - `_redirects`
+   - `wrangler.toml` (opcional)
 
-### 2. Subir os arquivos
+   Você **não precisa** subir a pasta `assets2/` (os arquivos vêm do domínio original).
 
-No seu computador, depois de baixar e extrair este projeto:
+2. No Cloudflare Pages:
+   - Connect to Git
+   - Build command: vazio
+   - Output directory: `/`
+   - Deploy
 
-```bash
-cd novo-projeto
-git init
-git add .
-git commit -m "Primeiro deploy do frontend Acertos"
-git branch -M main
-git remote add origin https://github.com/SEU-USUARIO/novo-projeto-acertos.git
-git push -u origin main
-```
+Pronto. O site sobe e o app carrega igual ao original.
 
-### 3. Conectar no Cloudflare Pages
+## Arquivos necessários para o deploy
 
-1. Entre em [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
-2. Autorize o GitHub e selecione o repositório que você criou
-3. Configurações de build:
-   - **Framework preset**: None
-   - **Build command**: (deixe vazio)
-   - **Build output directory**: `/` (raiz)
-4. Clique em **Save and Deploy**
+- `index.html` (este arquivo)
+- `_redirects` (para SPA)
 
-Em poucos minutos o site fica no ar em um endereço tipo:
+## Observações
 
-`https://novo-projeto-acertos.pages.dev`
+- Se o original mudar os hashes dos arquivos (`index.XXXX.js`), você precisa atualizar os links neste HTML.
+- Login, resultados, Pix etc. usam a API original. Tudo que funcionar lá deve funcionar aqui.
+- Se quiser personalizar (cores, logo, título, remover analytics), é só editar o `index.html`.
 
-### 4. Domínio próprio (opcional)
-
-No projeto do Cloudflare Pages → **Custom domains** → adicione seu domínio e siga as instruções de DNS.
-
----
-
-## Aviso importante
-
-Este é **só o frontend**. A tela de login vai aparecer, mas qualquer ação (entrar, ver resultados, Pix etc.) vai falhar porque não existe o backend.
-
-Se você quiser:
-
-- Um backend próprio (login, resultados, etc.)
-- Personalizar cores, logo, textos
-- Integrar o suporte “Já Deu Certo”
-- Fazer um proxy para o app original
-
-Me avise o que precisa que eu ajusto o projeto.
+Me avise se quiser uma versão que hospede os assets localmente (mais independente) ou alguma personalização.

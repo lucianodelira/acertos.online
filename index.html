@@ -42,10 +42,10 @@
       }
     </style>
 
-    <title>Novo Projeto Acertos</title>
+    <title>Loterias online</title>
     <meta
       name="description"
-      content="Novo projeto baseado no Acertos Club - aposte, confira e acompanhe."
+      content="Aposte em loterias, confira resultados, acompanhe suas apostas e faça recargas por Pix."
     />
 
     <script>
@@ -184,10 +184,7 @@
                 var type = (res && res.headers.get('content-type')) || ''
                 // deploy trocado: asset respondeu HTML (fallback) OU 404
                 // (middleware novo converte o fallback em 404 no-store)
-                var staleSig =
-                  res &&
-                  (res.status === 404 ||
-                    (res.ok && type.indexOf('text/html') !== -1))
+                var staleSig = res && (res.status === 404 || (res.ok && type.indexOf('text/html') !== -1))
                 if (staleSig) {
                   report('stale-deploy', { src: src, st: res.status })
                   if (sessionStorage.getItem(RECOVERY_KEY) === '1') {
@@ -237,9 +234,7 @@
               (target.tagName === 'SCRIPT' || target.tagName === 'LINK')
             ) {
               var src = target.src || target.href || ''
-              var sameOrigin =
-                src.indexOf(location.origin + '/assets') === 0 ||
-                /^\/assets/.test(src)
+              var sameOrigin = src.indexOf(location.origin + '/assets') === 0 || /^\/assets/.test(src)
               if (!sameOrigin) return
               // Pré-carga de script (o Vite cria uma a cada import() sob
               // demanda: PDF, PostHog). A falha real chega pela rejeição do
@@ -253,7 +248,8 @@
                 target.tagName === 'LINK' &&
                 (target.rel === 'modulepreload' || target.rel === 'preload') &&
                 !target.hasAttribute('data-app-css')
-              ) return
+              )
+                return
               verifyAndRecover(src, target.tagName === 'SCRIPT')
               return
             }
@@ -269,11 +265,7 @@
                 e.message !== 'Script error.'
               ) {
                 // só na janela de boot; cross-origin sem detalhe não ajuda
-                report('js-error', {
-                  msg: String(e.message).slice(0, 200),
-                  f: e.filename ? String(e.filename).slice(-60) : null,
-                  l: e.lineno || null
-                })
+                report('js-error', { msg: String(e.message).slice(0, 200), f: e.filename ? String(e.filename).slice(-60) : null, l: e.lineno || null })
               }
             }
           },
@@ -299,7 +291,6 @@
         })
       })()
     </script>
-
     <script>
       // Pré-carga da imagem do popup de campanha, que é o maior elemento da
       // home e portanto o LCP. A URL é a da última abertura, guardada por
@@ -334,135 +325,7 @@
         } catch (e) {}
       })()
     </script>
-
-    <script>// Injetado no <head> do index.html por vite/boot-prefetch-plugin.ts, que
-// troca o marcador de configuração (o único, em `var config`) pela
-// configuração de build. ES5 e sem imports:
-// roda na leitura do HTML, antes de o JS do app existir.
-//
-// Antecipa a cadeia do boot: getBancaParams sai já, e com sessão salva o
-// getBancaData sai junto, em paralelo, em vez de esperar o JS baixar e o
-// primeiro responder. Não aplica nada na tela e não decide nada — o SignIn
-// só reaproveita as respostas quando o pedido dele for o mesmo, via
-// src/services/bootPrefetch.ts. Qualquer falha aqui volta ao fluxo de hoje.
-;(function () {
-  try {
-    if (typeof fetch !== 'function') return
-    var config = {"apiUrl":"https://api.multitech-a.com/api","systemApis":[],"version":11,"key":"a432f8536d4dadef32e9795bef1c2aefb2eb3e72"}
-    var host = window.location.hostname
-
-    // Mesma escolha do createApiInstance (src/services/api.ts).
-    var base = config.apiUrl
-    for (var i = 0; i < config.systemApis.length; i++) {
-      if (config.systemApis[i].indexOf(host) > -1) {
-        base = config.systemApis[i]
-        break
-      }
-    }
-
-    var toQuery = function (params) {
-      var pairs = []
-      for (var key in params) {
-        pairs.push(key + '=' + encodeURIComponent(params[key]))
-      }
-      return pairs.join('&')
-    }
-
-    // Resolve com { data, authorization, receivedAt }: o corpo, o header
-    // Authorization (o jwt.refresh do backend pode devolver um token novo,
-    // que o axios normalmente salva) e o instante em que a resposta chegou
-    // (o relógio do servidor é comparado com ele). Rejeita em 8 s: o axios
-    // tem timeout de 30 s, e um fetch pendurado deixaria o fallback sem
-    // começar.
-    var getJson = function (url, token) {
-      var controller =
-        typeof AbortController === 'function' ? new AbortController() : null
-      var timer
-      var request = fetch(url, {
-        headers: {
-          Accept: 'application/json, text/plain, */*',
-          Authorization: 'Bearer ' + token
-        },
-        signal: controller ? controller.signal : undefined
-      }).then(function (response) {
-        var receivedAt = Date.now()
-        if (!response.ok) throw new Error('HTTP ' + response.status)
-        return response.json().then(function (data) {
-          return {
-            data: data,
-            authorization: response.headers.get('authorization'),
-            receivedAt: receivedAt
-          }
-        })
-      })
-      var timeout = new Promise(function (resolve, reject) {
-        timer = setTimeout(function () {
-          if (controller) controller.abort()
-          reject(new Error('timeout'))
-        }, 8000)
-      })
-      var promise = Promise.race([request, timeout])
-      var clear = function () {
-        clearTimeout(timer)
-      }
-      promise.then(clear, clear)
-      // Quem consome anexa o próprio catch; este só evita o aviso de
-      // rejeição sem tratamento quando ninguém consome.
-      promise.catch(function () {})
-      return promise
-    }
-
-    // Mesma leitura de URL do SignIn.
-    var parts = window.location.pathname.split('/')
-    var slug = parts[1] || ''
-    var cobradorSlug = parts[2] === 'login' ? '' : parts[2] || ''
-
-    var paramsQuery = { VERSAO: config.version, slug: slug, domain: host }
-    if (cobradorSlug) paramsQuery.cobrador_slug = cobradorSlug
-
-    var boot = {
-      bancaParams: {
-        slug: slug,
-        domain: host,
-        cobradorSlug: cobradorSlug,
-        promise: getJson(
-          base + '/getBancaParams?' + toQuery(paramsQuery),
-          config.key
-        )
-      },
-      bancaData: null
-    }
-    window.__trivoBoot = boot
-
-    try {
-      // Mesma regra do getValidCachedAuth do SignIn.
-      var token = localStorage.getItem('@trivo-jwt')
-      var uuidRaw = localStorage.getItem('@trivo-token')
-      if (!token || !uuidRaw) return
-      var uuid = JSON.parse(uuidRaw)
-      if (!uuid || typeof uuid !== 'string') return
-      var payload = token.split('.')[1]
-      if (!payload) return
-      payload = payload.replace(/-/g, '+').replace(/_/g, '/')
-      while (payload.length % 4) payload += '='
-      var exp = JSON.parse(atob(payload)).exp
-      if (typeof exp !== 'number' || exp * 1000 <= Date.now() + 30000) return
-
-      boot.bancaData = {
-        uuid: uuid,
-        token: token,
-        promise: getJson(
-          base +
-            '/online/getBancaData?' +
-            toQuery({ VERSAO: config.version, TOKEN: uuid }),
-          token
-        )
-      }
-    } catch (e) {}
-  } catch (e) {}
-})()
-</script>
-
+    <script>// Injetado no <head> do index.html por vite/boot-prefetch-plugin.ts, que// troca o marcador de configuração (o único, em `var config`) pela// configuração de build. ES5 e sem imports:// roda na leitura do HTML, antes de o JS do app existir.//// Antecipa a cadeia do boot: getBancaParams sai já, e com sessão salva o// getBancaData sai junto, em paralelo, em vez de esperar o JS baixar e o// primeiro responder. Não aplica nada na tela e não decide nada — o SignIn// só reaproveita as respostas quando o pedido dele for o mesmo, via// src/services/bootPrefetch.ts. Qualquer falha aqui volta ao fluxo de hoje.;(function () { try { if (typeof fetch !== 'function') return var config = {"apiUrl":"https://api.multitech-a.com/api","systemApis":[],"version":11,"key":"a432f8536d4dadef32e9795bef1c2aefb2eb3e72"} var host = window.location.hostname // Mesma escolha do createApiInstance (src/services/api.ts). var base = config.apiUrl for (var i = 0; i < config.systemApis.length; i++) { if (config.systemApis[i].indexOf(host) > -1) { base = config.systemApis[i] break } } var toQuery = function (params) { var pairs = [] for (var key in params) { pairs.push(key + '=' + encodeURIComponent(params[key])) } return pairs.join('&') } // Resolve com { data, authorization, receivedAt }: o corpo, o header // Authorization (o jwt.refresh do backend pode devolver um token novo, // que o axios normalmente salva) e o instante em que a resposta chegou // (o relógio do servidor é comparado com ele). Rejeita em 8 s: o axios // tem timeout de 30 s, e um fetch pendurado deixaria o fallback sem // começar. var getJson = function (url, token) { var controller = typeof AbortController === 'function' ? new AbortController() : null var timer var request = fetch(url, { headers: { Accept: 'application/json, text/plain, */*', Authorization: 'Bearer ' + token }, signal: controller ? controller.signal : undefined }).then(function (response) { var receivedAt = Date.now() if (!response.ok) throw new Error('HTTP ' + response.status) return response.json().then(function (data) { return { data: data, authorization: response.headers.get('authorization'), receivedAt: receivedAt } }) }) var timeout = new Promise(function (resolve, reject) { timer = setTimeout(function () { if (controller) controller.abort() reject(new Error('timeout')) }, 8000) }) var promise = Promise.race([request, timeout]) var clear = function () { clearTimeout(timer) } promise.then(clear, clear) // Quem consome anexa o próprio catch; este só evita o aviso de // rejeição sem tratamento quando ninguém consome. promise.catch(function () {}) return promise } // Mesma leitura de URL do SignIn. var parts = window.location.pathname.split('/') var slug = parts[1] || '' var cobradorSlug = parts[2] === 'login' ? '' : parts[2] || '' var paramsQuery = { VERSAO: config.version, slug: slug, domain: host } if (cobradorSlug) paramsQuery.cobrador_slug = cobradorSlug var boot = { bancaParams: { slug: slug, domain: host, cobradorSlug: cobradorSlug, promise: getJson( base + '/getBancaParams?' + toQuery(paramsQuery), config.key ) }, bancaData: null } window.__trivoBoot = boot try { // Mesma regra do getValidCachedAuth do SignIn. var token = localStorage.getItem('@trivo-jwt') var uuidRaw = localStorage.getItem('@trivo-token') if (!token || !uuidRaw) return var uuid = JSON.parse(uuidRaw) if (!uuid || typeof uuid !== 'string') return var payload = token.split('.')[1] if (!payload) return payload = payload.replace(/-/g, '+').replace(/_/g, '/') while (payload.length % 4) payload += '=' var exp = JSON.parse(atob(payload)).exp if (typeof exp !== 'number' || exp * 1000 <= Date.now() + 30000) return boot.bancaData = { uuid: uuid, token: token, promise: getJson( base + '/online/getBancaData?' + toQuery({ VERSAO: config.version, TOKEN: uuid }), token ) } } catch (e) {} } catch (e) {}})()</script>
     <script>
       // Terceiros (GTM, Pixel e, pelo app, o widget de suporte) só entram na
       // primeira interação ou 4s depois do `load` — o que vier antes. Esperar
@@ -496,11 +359,12 @@
         for (var i = 0; i < events.length; i++) {
           window.addEventListener(events[i], fire, { capture: true, passive: true })
         }
-        function startTimer () { setTimeout(fire, 4000) }
+        function startTimer () {
+          setTimeout(fire, 4000)
+        }
         if (document.readyState === 'complete') startTimer()
         else window.addEventListener('load', startTimer, { once: true })
       })()
-
       ;(function () {
         function loadAnalytics () {
           // GTM container 1
@@ -514,7 +378,6 @@
             j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl
             f.parentNode.insertBefore(j, f)
           })(window, document, 'script', 'dataLayer', 'GTM-KJSBTC5F')
-
           // GTM container 2
           ;(function (w, d, s, l, i) {
             w[l] = w[l] || []
@@ -526,14 +389,11 @@
             j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl
             f.parentNode.insertBefore(j, f)
           })(window, document, 'script', 'dataLayer', 'GTM-5MPCZPDF')
-
           // Facebook Pixel
           ;(function (f, b, e, v, n, t, s) {
             if (f.fbq) return
             n = f.fbq = function () {
-              n.callMethod
-                ? n.callMethod.apply(n, arguments)
-                : n.queue.push(arguments)
+              n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments)
             }
             if (!f._fbq) f._fbq = n
             n.push = n
@@ -554,15 +414,14 @@
           fbq('init', '893177369817715')
           fbq('track', 'PageView')
         }
-
         window.__trivoAfterBoot(loadAnalytics)
       })()
     </script>
-    <script type="module" crossorigin src="/assets2/index.7e4c8d5f.js"></script>
-    <link rel="modulepreload" href="/assets2/vendor-react.d1c7492b.js">
-    <link rel="modulepreload" href="/assets2/vendor-crypto.6b28c7bb.js">
-    <link rel="modulepreload" href="/assets2/vendor-icons.be5341b1.js">
-    <link rel="preload" as="style" href="/assets2/index.1f56ba00.css" data-app-css>
+    <script type="module" crossorigin src="https://app.acertos.online/assets2/index.7e4c8d5f.js"></script>
+    <link rel="modulepreload" href="https://app.acertos.online/assets2/vendor-react.d1c7492b.js">
+    <link rel="modulepreload" href="https://app.acertos.online/assets2/vendor-crypto.6b28c7bb.js">
+    <link rel="modulepreload" href="https://app.acertos.online/assets2/vendor-icons.be5341b1.js">
+    <link rel="preload" as="style" href="https://app.acertos.online/assets2/index.1f56ba00.css" data-app-css>
   </head>
   <body>
     <div id="root"></div>
