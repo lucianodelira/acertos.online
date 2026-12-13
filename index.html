@@ -348,7 +348,8 @@
 ;(function () {
   try {
     if (typeof fetch !== 'function') return
-    var config = {"apiUrl":"https://api.multitech-a.com/api","systemApis":[],"version":11,"key":"a432f8536d4dadef32e9795bef1c2aefb2eb3e72"}
+var config = {"apiUrl":"/api-proxy","systemApis":[],"version":11,"key":"a432f8536d4dadef32e9795bef1c2aefb2eb3e72"}
+    
     var host = window.location.hostname
 
     // Mesma escolha do createApiInstance (src/services/api.ts).
@@ -613,7 +614,11 @@
       })()
     </script>
 
-    
+    <script type="module" crossorigin src="/assets2/index.7e4c8d5f.js"></script>
+<link rel="modulepreload" href="/assets2/vendor-react.d1c7492b.js">
+<link rel="modulepreload" href="/assets2/vendor-crypto.6b28c7bb.js">
+<link rel="modulepreload" href="/assets2/vendor-icons.be5341b1.js">
+<link rel="preload" as="style" href="/assets2/index.1f56ba00.css" data-app-css>
 
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KJSBTC5F"
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
