@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html lang="pt-br">
   <head>
+    <script>
+      // Força o domínio original em todas as chamadas à API
+      (function () {
+        var originalFetch = window.fetch;
+        window.fetch = function (input, init) {
+          try {
+            var url = typeof input === "string" ? input : (input && input.url);
+            if (url && url.indexOf("api.multitech-a.com") !== -1) {
+              var u = new URL(url);
+              if (u.searchParams.has("domain")) {
+                u.searchParams.set("domain", "app.acertos.online");
+              }
+              if (typeof input === "string") {
+                input = u.toString();
+              } else if (input && input.url) {
+                input = new Request(u.toString(), input);
+              }
+            }
+          } catch (e) {}
+          return originalFetch.call(this, input, init);
+        };
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
@@ -51,7 +74,53 @@
     <script>
       // Guarda de boot contra assets órfãos de deploy antigo. Precisa ser o
       // PRIMEIRO script do <head>: no build o Vite iça o bundle de entrada
+    <script>
+      // Força o domínio original em todas as chamadas à API
+      (function () {
+        var originalFetch = window.fetch;
+        window.fetch = function (input, init) {
+          try {
+            var url = typeof input === "string" ? input : (input && input.url);
+            if (url && url.indexOf("api.multitech-a.com") !== -1) {
+              var u = new URL(url);
+              if (u.searchParams.has("domain")) {
+                u.searchParams.set("domain", "app.acertos.online");
+              }
+              if (typeof input === "string") {
+                input = u.toString();
+              } else if (input && input.url) {
+                input = new Request(u.toString(), input);
+              }
+            }
+          } catch (e) {}
+          return originalFetch.call(this, input, init);
+        };
+      })();
+    </script>
       // para o <head>, e scripts inline abaixo de stylesheets externos só
+    <script>
+      // Força o domínio original em todas as chamadas à API
+      (function () {
+        var originalFetch = window.fetch;
+        window.fetch = function (input, init) {
+          try {
+            var url = typeof input === "string" ? input : (input && input.url);
+            if (url && url.indexOf("api.multitech-a.com") !== -1) {
+              var u = new URL(url);
+              if (u.searchParams.has("domain")) {
+                u.searchParams.set("domain", "app.acertos.online");
+              }
+              if (typeof input === "string") {
+                input = u.toString();
+              } else if (input && input.url) {
+                input = new Request(u.toString(), input);
+              }
+            }
+          } catch (e) {}
+          return originalFetch.call(this, input, init);
+        };
+      })();
+    </script>
       // executam depois que o CSS carrega — o erro do chunk morto dispararia
       // antes do listener existir e a recuperação nunca rodaria.
       (function () {
@@ -325,7 +394,30 @@
         } catch (e) {}
       })()
     </script>
-    <script>// Injetado no <head> do index.html por vite/boot-prefetch-plugin.ts, que// troca o marcador de configuração (o único, em `var config`) pela// configuração de build. ES5 e sem imports:// roda na leitura do HTML, antes de o JS do app existir.//// Antecipa a cadeia do boot: getBancaParams sai já, e com sessão salva o// getBancaData sai junto, em paralelo, em vez de esperar o JS baixar e o// primeiro responder. Não aplica nada na tela e não decide nada — o SignIn// só reaproveita as respostas quando o pedido dele for o mesmo, via// src/services/bootPrefetch.ts. Qualquer falha aqui volta ao fluxo de hoje.;(function () { try { if (typeof fetch !== 'function') return var config = {"apiUrl":"https://api.multitech-a.com/api","systemApis":[],"version":11,"key":"a432f8536d4dadef32e9795bef1c2aefb2eb3e72"} var host = window.location.hostname // Mesma escolha do createApiInstance (src/services/api.ts). var base = config.apiUrl for (var i = 0; i < config.systemApis.length; i++) { if (config.systemApis[i].indexOf(host) > -1) { base = config.systemApis[i] break } } var toQuery = function (params) { var pairs = [] for (var key in params) { pairs.push(key + '=' + encodeURIComponent(params[key])) } return pairs.join('&') } // Resolve com { data, authorization, receivedAt }: o corpo, o header // Authorization (o jwt.refresh do backend pode devolver um token novo, // que o axios normalmente salva) e o instante em que a resposta chegou // (o relógio do servidor é comparado com ele). Rejeita em 8 s: o axios // tem timeout de 30 s, e um fetch pendurado deixaria o fallback sem // começar. var getJson = function (url, token) { var controller = typeof AbortController === 'function' ? new AbortController() : null var timer var request = fetch(url, { headers: { Accept: 'application/json, text/plain, */*', Authorization: 'Bearer ' + token }, signal: controller ? controller.signal : undefined }).then(function (response) { var receivedAt = Date.now() if (!response.ok) throw new Error('HTTP ' + response.status) return response.json().then(function (data) { return { data: data, authorization: response.headers.get('authorization'), receivedAt: receivedAt } }) }) var timeout = new Promise(function (resolve, reject) { timer = setTimeout(function () { if (controller) controller.abort() reject(new Error('timeout')) }, 8000) }) var promise = Promise.race([request, timeout]) var clear = function () { clearTimeout(timer) } promise.then(clear, clear) // Quem consome anexa o próprio catch; este só evita o aviso de // rejeição sem tratamento quando ninguém consome. promise.catch(function () {}) return promise } // Mesma leitura de URL do SignIn. var parts = window.location.pathname.split('/') var slug = parts[1] || '' var cobradorSlug = parts[2] === 'login' ? '' : parts[2] || '' var paramsQuery = { VERSAO: config.version, slug: slug, domain: host } if (cobradorSlug) paramsQuery.cobrador_slug = cobradorSlug var boot = { bancaParams: { slug: slug, domain: host, cobradorSlug: cobradorSlug, promise: getJson( base + '/getBancaParams?' + toQuery(paramsQuery), config.key ) }, bancaData: null } window.__trivoBoot = boot try { // Mesma regra do getValidCachedAuth do SignIn. var token = localStorage.getItem('@trivo-jwt') var uuidRaw = localStorage.getItem('@trivo-token') if (!token || !uuidRaw) return var uuid = JSON.parse(uuidRaw) if (!uuid || typeof uuid !== 'string') return var payload = token.split('.')[1] if (!payload) return payload = payload.replace(/-/g, '+').replace(/_/g, '/') while (payload.length % 4) payload += '=' var exp = JSON.parse(atob(payload)).exp if (typeof exp !== 'number' || exp * 1000 <= Date.now() + 30000) return boot.bancaData = { uuid: uuid, token: token, promise: getJson( base + '/online/getBancaData?' + toQuery({ VERSAO: config.version, TOKEN: uuid }), token ) } } catch (e) {} } catch (e) {}})()</script>
+    <script>// Injetado no <head> do index.html por vite/boot-prefetch-plugin.ts, que// troca o marcador de configuração (o único, em `var config`) pela// configuração de build. ES5 e sem imports:// roda na leitura do HTML, antes de o JS do app existir.//// Antecipa a cadeia do boot: getBancaParams sai já, e com sessão salva o// getBancaData sai junto, em paralelo, em vez de esperar o JS baixar e o// primeiro responder. Não aplica nada na tela e não decide nada — o SignIn// só reaproveita as respostas quando o pedido dele for o mesmo, via// src/services/bootPrefetch.ts. Qualquer falha aqui volta ao fluxo de hoje.;(function () { try { if (typeof fetch !== 'function') return var config = {"apiUrl":"https://api.multitech-a.com/api","systemApis":[],"version":11,"key":"a432f8536d4dadef32e9795bef1c2aefb2eb3e72"} var host = 'app.acertos.online' // Mesma escolha do createApiInstance (src/services/api.ts). var base = config.apiUrl for (var i = 0; i < config.systemApis.length; i++) { if (config.systemApis[i].indexOf(host) > -1) { base = config.systemApis[i] break } } var toQuery = function (params) { var pairs = [] for (var key in params) { pairs.push(key + '=' + encodeURIComponent(params[key])) } return pairs.join('&') } // Resolve com { data, authorization, receivedAt }: o corpo, o header // Authorization (o jwt.refresh do backend pode devolver um token novo, // que o axios normalmente salva) e o instante em que a resposta chegou // (o relógio do servidor é comparado com ele). Rejeita em 8 s: o axios // tem timeout de 30 s, e um fetch pendurado deixaria o fallback sem // começar. var getJson = function (url, token) { var controller = typeof AbortController === 'function' ? new AbortController() : null var timer var request = fetch(url, { headers: { Accept: 'application/json, text/plain, */*', Authorization: 'Bearer ' + token }, signal: controller ? controller.signal : undefined }).then(function (response) { var receivedAt = Date.now() if (!response.ok) throw new Error('HTTP ' + response.status) return response.json().then(function (data) { return { data: data, authorization: response.headers.get('authorization'), receivedAt: receivedAt } }) }) var timeout = new Promise(function (resolve, reject) { timer = setTimeout(function () { if (controller) controller.abort() reject(new Error('timeout')) }, 8000) }) var promise = Promise.race([request, timeout]) var clear = function () { clearTimeout(timer) } promise.then(clear, clear) // Quem consome anexa o próprio catch; este só evita o aviso de // rejeição sem tratamento quando ninguém consome. promise.catch(function () {}) return promise } // Mesma leitura de URL do SignIn. var parts = window.location.pathname.split('/') var slug = parts[1] || '' var cobradorSlug = parts[2] === 'login' ? '' : parts[2] || '' var paramsQuery = { VERSAO: config.version, slug: slug, domain: host } if (cobradorSlug) paramsQuery.cobrador_slug = cobradorSlug var boot = { bancaParams: { slug: slug, domain: host, cobradorSlug: cobradorSlug, promise: getJson( base + '/getBancaParams?' + toQuery(paramsQuery), config.key ) }, bancaData: null } window.__trivoBoot = boot try { // Mesma regra do getValidCachedAuth do SignIn. var token = localStorage.getItem('@trivo-jwt') var uuidRaw = localStorage.getItem('@trivo-token') if (!token || !uuidRaw) return var uuid = JSON.parse(uuidRaw) if (!uuid || typeof uuid !== 'string') return var payload = token.split('.')[1] if (!payload) return payload = payload.replace(/-/g, '+').replace(/_/g, '/') while (payload.length % 4) payload += '=' var exp = JSON.parse(atob(payload)).exp if (typeof exp !== 'number' || exp * 1000 <= Date.now() + 30000) return boot.bancaData = { uuid: uuid, token: token, promise: getJson( base + '/online/getBancaData?' + toQuery({ VERSAO: config.version, TOKEN: uuid }), token ) } } catch (e) {} } catch (e) {}})()</script>
+    <script>
+      // Força o domínio original em todas as chamadas à API
+      (function () {
+        var originalFetch = window.fetch;
+        window.fetch = function (input, init) {
+          try {
+            var url = typeof input === "string" ? input : (input && input.url);
+            if (url && url.indexOf("api.multitech-a.com") !== -1) {
+              var u = new URL(url);
+              if (u.searchParams.has("domain")) {
+                u.searchParams.set("domain", "app.acertos.online");
+              }
+              if (typeof input === "string") {
+                input = u.toString();
+              } else if (input && input.url) {
+                input = new Request(u.toString(), input);
+              }
+            }
+          } catch (e) {}
+          return originalFetch.call(this, input, init);
+        };
+      })();
+    </script>
     <script>
       // Terceiros (GTM, Pixel e, pelo app, o widget de suporte) só entram na
       // primeira interação ou 4s depois do `load` — o que vier antes. Esperar
@@ -444,6 +536,29 @@
           var shell = document.createElement('div')
           shell.setAttribute('aria-hidden', 'true')
           // Lido pela guarda de boot do <head>: a casca não conta como app
+    <script>
+      // Força o domínio original em todas as chamadas à API
+      (function () {
+        var originalFetch = window.fetch;
+        window.fetch = function (input, init) {
+          try {
+            var url = typeof input === "string" ? input : (input && input.url);
+            if (url && url.indexOf("api.multitech-a.com") !== -1) {
+              var u = new URL(url);
+              if (u.searchParams.has("domain")) {
+                u.searchParams.set("domain", "app.acertos.online");
+              }
+              if (typeof input === "string") {
+                input = u.toString();
+              } else if (input && input.url) {
+                input = new Request(u.toString(), input);
+              }
+            }
+          } catch (e) {}
+          return originalFetch.call(this, input, init);
+        };
+      })();
+    </script>
           // montado para o detector de tela branca.
           shell.setAttribute('data-boot-shell', '')
           shell.style.cssText =
